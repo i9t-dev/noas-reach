@@ -51,14 +51,19 @@ function noas_reach_civicrm_post(
     mixed &$objectRef = NULL,
     ?array $params = NULL
 ): void {
-    if ($params == null) {
-        $paramsStr = "null";
-    } else {
-        $paramsStr = join(", ", $params);
-    }
-    $objectStr = print_r($objectRef, true);
-    Civi::log()->info(
-        <<<EOF
+    $managedEntities = [
+        "Individual",
+        "Organization",
+        "Household",
+        "Contact",
+    ];
+    if (in_array($entity, $managedEntities)) {
+        $paramsStr = $params == null ?
+            "null" :
+            join(", ", $params);
+        $objectStr = print_r($objectRef, true);
+        Civi::log()->info(
+            <<<EOF
             [NoasReach] To do: Update full-text contents table
             [NoasReach] - Op: $action 
             [NoasReach] - Object name: $entity
@@ -66,10 +71,13 @@ function noas_reach_civicrm_post(
             [NoasReach] - Object ref: $objectStr
             [NoasReach] - Params: [$paramsStr]
             EOF
-    );
+        );
 
-    // To do: Update full-text contents table according to the operation
-    // To do: Insertion ⇒ Insert content
-    // To do: Update ⇒ Update content
-    // To do: Deletion ⇒ Delete content
+        // To do: Update full-text contents table according to the operation
+        // To do: Insertion ⇒ Insert content
+        // To do: Update ⇒ Update content
+        // To do: Deletion ⇒ Delete content
+    } else {
+        Civi::log()->info("Skipping unmanaged entity: $entity");
+    }
 }
