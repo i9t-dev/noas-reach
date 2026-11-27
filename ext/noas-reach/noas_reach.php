@@ -64,8 +64,8 @@ function noas_reach_civicrm_post(
         $objectStr = print_r($objectRef, true);
         Civi::log()->info(
             <<<EOF
-            [NoasReach] To do: Update full-text contents table
-            [NoasReach] - Op: $action 
+            [NoasReach] Update full-text contents table
+            [NoasReach] - Op: $action
             [NoasReach] - Object name: $entity
             [NoasReach] - Object ID: $id
             [NoasReach] - Object ref: $objectStr
@@ -73,9 +73,10 @@ function noas_reach_civicrm_post(
             EOF
         );
 
-        // To do: Update full-text contents table according to the operation
+        if ($action === "edit") {
+            CRM_NoasReach_BAO_NrContent::updateForContact($id);
+        }
         // To do: Insertion ⇒ Insert content
-        // To do: Update ⇒ Update content
         // To do: Deletion ⇒ Delete content
     } else {
         Civi::log()->info("Skipping unmanaged entity: $entity");
