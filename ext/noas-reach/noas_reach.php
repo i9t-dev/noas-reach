@@ -51,13 +51,24 @@ function noas_reach_civicrm_post(
     mixed &$objectRef = NULL,
     ?array $params = NULL
 ): void {
-    $managedEntities = [
-        "Individual",
-        "Organization",
-        "Household",
-        "Contact",
+    // Requirements:
+    // - [x] The hook considers as core entities the types of entities inserted by auto-install.sql
+    // - If a core entity triggered the hook, the hook collects that core entity
+    // - Otherwise, the hook collects the core entities that the auto-install.sql script used to build the contents
+    // - The hook transitively collects the references to core entities
+    // - The hook only collects references from non-core entities
+    // - It rebuilds the content entities matching these core entities
+    $hookEntityToCore = [
+        "Contact"      => "Contact",
+        "Individual"   => "Contact",
+        "Organization" => "Contact",
+        "Household"    => "Contact",
+        "Membership"   => "Membership",
+        "Contribution" => "Contribution",
     ];
-    if (in_array($entity, $managedEntities)) {
+    $coreEntities = ["Contact", "Membership", "Contribution"];
+    $coreEntity = $hookEntityToCore[$entity] ?? null;
+    if ($coreEntity !== null && in_array($coreEntity, $coreEntities)) {
         $paramsStr = $params == null ?
             "null" :
             join(", ", $params);
@@ -74,7 +85,7 @@ function noas_reach_civicrm_post(
         );
 
         if ($action === "edit") {
-            CRM_NoasReach_BAO_NrContent::updateForContact($id);
+            CRM_NoasReach_BAO_NrContent::updateForCoreEntity($coreEntity, $id);
         }
         // To do: Insertion ⇒ Insert content
         // To do: Deletion ⇒ Delete content

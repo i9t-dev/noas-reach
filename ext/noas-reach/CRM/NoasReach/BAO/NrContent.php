@@ -11,12 +11,29 @@ use Civi\Api4\Address;
 final class CRM_NoasReach_BAO_NrContent extends CRM_NoasReach_DAO_NrContent {
 
   /**
+   * Rebuilds the full-text content for a core entity.
+   *
+   * @param string $type
+   *   The core entity type (Contact, Membership, Contribution).
+   * @param int $id
+   *   The entity ID.
+   */
+  public static function updateForCoreEntity(string $type, int $id): void
+  {
+    if ($type === "Contact") {
+      self::updateForContact($id);
+    } else {
+      Civi::log()->info("[NoasReach] TBD: Rebuild content for entity of type $type");
+    }
+  }
+
+  /**
    * Rebuilds and stores the full-text content for a contact.
    *
    * @param int $contactId
    *   The contact ID.
    */
-  public static function updateForContact(int $contactId): void
+  private static function updateForContact(int $contactId): void
   {
     $contact = Contact::get(FALSE)
       ->addSelect('contact_type', 'display_name')
