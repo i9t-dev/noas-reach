@@ -1,15 +1,15 @@
-<?php
-declare(strict_types = 1);
+<?php declare(strict_types=1);
 
-use CRM_NoasReach_ExtensionUtil as E;
-use Civi\Api4\NrContent;
-use Civi\Api4\Contact;
-use Civi\Api4\Phone;
-use Civi\Api4\Email;
 use Civi\Api4\Address;
+use Civi\Api4\Contact;
+use Civi\Api4\Contribution;
+use Civi\Api4\Email;
+use Civi\Api4\Membership;
+use Civi\Api4\NrContent;
+use Civi\Api4\Phone;
 
-final class CRM_NoasReach_BAO_NrContent extends CRM_NoasReach_DAO_NrContent {
-
+final class CRM_NoasReach_BAO_NrContent extends CRM_NoasReach_DAO_NrContent
+{
   /**
    * Rebuilds the full-text content for a core entity.
    *
@@ -20,10 +20,12 @@ final class CRM_NoasReach_BAO_NrContent extends CRM_NoasReach_DAO_NrContent {
    */
   public static function updateForCoreEntity(string $type, int $id): void
   {
-    if ($type === "Contact") {
+    if ($type === 'Contact') {
       self::updateForContact($id);
-    } else {
-      Civi::log()->info("[NoasReach] TBD: Rebuild content for entity of type $type");
+    } elseif ($type === 'Membership') {
+      self::updateForMembership($id);
+    } elseif ($type === 'Contribution') {
+      self::updateForContribution($id);
     }
   }
 
@@ -77,12 +79,78 @@ final class CRM_NoasReach_BAO_NrContent extends CRM_NoasReach_DAO_NrContent {
       ->execute()
       ->first();
 
-    $content = self::buildContent($contact, $phone, $email, $address);
+    $content = self::buildContactContent($contact, $phone, $email, $address);
 
+    self::saveContent('Contact', $contactId, $content);
+  }
+
+  /**
+   * Rebuilds and stores the full-text content for a membership.
+   *
+   * @param int $membershipId
+   *   The membership ID.
+   */
+  private static function updateForMembership(int $membershipId): void
+  {
+    $membership = Membership::get(FALSE)
+      ->addSelect(
+        'membership_type_id.name',
+        'start_date',
+        'end_date',
+        'source',
+        'status_id.label'
+      )
+      ->addWhere('id', '=', $membershipId)
+      ->execute()
+      ->first();
+
+    if ($membership) {
+      $content = self::buildMembershipContent($membership);
+      self::saveContent('Membership', $membershipId, $content);
+    }
+  }
+
+  /**
+   * Rebuilds and stores the full-text content for a contribution.
+   *
+   * @param int $contributionId
+   *   The contribution ID.
+   */
+  private static function updateForContribution(int $contributionId): void
+  {
+    $contribution = Contribution::get(FALSE)
+      ->addSelect(
+        'total_amount',
+        'trxn_id',
+        'receive_date',
+        'payment_instrument_id.name'
+      )
+      ->addWhere('id', '=', $contributionId)
+      ->execute()
+      ->first();
+
+    if ($contribution) {
+      $content = self::buildContributionContent($contribution);
+      self::saveContent('Contribution', $contributionId, $content);
+    }
+  }
+
+  /**
+   * Stores the full-text content for a core entity.
+   *
+   * @param string $entityType
+   *   The core entity type (Contact, Membership, Contribution).
+   * @param int $entityId
+   *   The entity ID.
+   * @param string $content
+   *   The newline-joined content.
+   */
+  private static function saveContent(string $entityType, int $entityId, string $content): void
+  {
     NrContent::save(FALSE)
       ->addRecord([
-        'entity_type' => 'Contact',
-        'entity_id' => $contactId,
+        'entity_type' => $entityType,
+        'entity_id' => $entityId,
         'content' => $content,
       ])
       ->setMatch(['entity_type', 'entity_id'])
@@ -106,7 +174,7 @@ final class CRM_NoasReach_BAO_NrContent extends CRM_NoasReach_DAO_NrContent {
    * @return string
    *   The newline-joined content.
    */
-  private static function buildContent(
+  private static function buildContactContent(
     array $contact,
     ?array $phone,
     ?array $email,
@@ -134,5 +202,40 @@ final class CRM_NoasReach_BAO_NrContent extends CRM_NoasReach_DAO_NrContent {
     }
 
     return implode("\n", $lines);
+  }
+
+  /**
+   * Build the content corresponding to a membership
+   * @param array<string,string> $membership The membership
+   */
+  private static function buildMembershipContent(array $membership): string
+  {
+    $lines = array_filter([
+      $membership['membership_type_id.name'] ?? NULL,
+      $membership['start_date'] ?? NULL,
+      $membership['end_date'] ?? NULL,
+      $membership['source'] ?? NULL,
+      $membership['status_id.label'] ?? NULL,
+    ]);
+    $content = implode("\n", $lines);
+    return $content;
+  }
+
+  /**
+   * Build the content corresponding to a contribution
+   * @param array<string,string> $contribution The contribution
+   */
+  private static function buildContributionContent(array $contribution): string
+  {
+    $lines = array_filter([
+      $contribution['total_amount'] ?? NULL,
+      $contribution['trxn_id'] ?? NULL,
+      isset($contribution['receive_date'])
+        ? date('Y-m-d', strtotime($contribution['receive_date']))
+        : NULL,
+      $contribution['payment_instrument_id.name'] ?? NULL,
+    ]);
+    $content = implode("\n", $lines);
+    return $content;
   }
 }

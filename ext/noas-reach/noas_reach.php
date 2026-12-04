@@ -83,9 +83,10 @@ function noas_reach_civicrm_post(
 ): void {
     // Requirements:
     // - [x] The hook considers as core entities the types of entities inserted by auto-install.sql
-    // - If the entity that triggered the hook matches a core entity, the hook collects that core entity
-    // - Otherwise, the hook collects the core entities that directly point to the trigger entity
-    // - It rebuilds the content entities matching the collected core entities
+    // - [x] If the entity that triggered the hook matches a core entity, the hook collects that core entity
+    // - [x] It rebuilds the content entities matching the collected contact entities
+    // - [x] It rebuilds the content entities matching the collected non-contact core entities
+    // - If the trigger entity corresponds to a non-core entity, the hook collects the core entities that directly point to the trigger entity
     // - The hook transitively collects the references to core entities
     // - The hook only collects references from non-core entities
     $collected = [];
@@ -95,9 +96,13 @@ function noas_reach_civicrm_post(
     }
 
     if (!empty($collected)) {
+        $paramStrArray = array_map(
+            fn ($p) => print_r(value: $p, return: true), 
+            $params
+        );
         $paramsStr = $params == null ?
             "null" :
-            join(", ", $params);
+            implode(", ", $paramStrArray);
         $objectStr = print_r($objectRef, true);
         $collectedStr = join(", ", array_map(
             fn($entry) => "{$entry['entity_type']}#{$entry['entity_id']}",
