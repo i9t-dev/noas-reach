@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 // phpcs:disable PSR1.Files.SideEffects
 require_once 'noas_reach.civix.php';
@@ -59,14 +57,14 @@ function noas_reach_civicrm_uninstall(): void
 function _noas_reach_coreEntityFor(string $entity): ?string
 {
     $hookEntityToCore = [
-        "Contact"      => "Contact",
-        "Individual"   => "Contact",
-        "Organization" => "Contact",
-        "Household"    => "Contact",
-        "Membership"   => "Membership",
-        "Contribution" => "Contribution",
+        'Contact' => 'Contact',
+        'Individual' => 'Contact',
+        'Organization' => 'Contact',
+        'Household' => 'Contact',
+        'Membership' => 'Membership',
+        'Contribution' => 'Contribution',
     ];
-    $coreEntities = ["Contact", "Membership", "Contribution"];
+    $coreEntities = ['Contact', 'Membership', 'Contribution'];
     $coreEntity = $hookEntityToCore[$entity] ?? null;
     if ($coreEntity !== null && in_array($coreEntity, $coreEntities, true)) {
         return $coreEntity;
@@ -96,15 +94,17 @@ function noas_reach_civicrm_post(
     }
 
     if (!empty($collected)) {
-        $paramStrArray = array_map(
-            fn ($p) => print_r(value: $p, return: true), 
-            $params
-        );
-        $paramsStr = $params == null ?
-            "null" :
-            implode(", ", $paramStrArray);
+        $paramsStr = $params == null
+            ? 'null'
+            : implode(
+                separator: ', ',
+                array: array_map(
+                    fn($p) => print_r(value: $p, return: true),
+                    $params
+                ),
+            );
         $objectStr = print_r($objectRef, true);
-        $collectedStr = join(", ", array_map(
+        $collectedStr = join(', ', array_map(
             fn($entry) => "{$entry['entity_type']}#{$entry['entity_id']}",
             $collected
         ));
@@ -120,7 +120,7 @@ function noas_reach_civicrm_post(
             EOF
         );
 
-        if ($action === "edit") {
+        if ($action === 'edit') {
             foreach ($collected as ['entity_type' => $coreType, 'entity_id' => $coreId]) {
                 CRM_NoasReach_BAO_NrContent::updateForCoreEntity($coreType, $coreId);
             }

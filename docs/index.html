@@ -73,39 +73,56 @@
             CiviCRM form: Add fields, change appearance, change the search logic, reuse the form anywhere in the CiviCRM
             interface...</p>
 
-        Features (✅: implemented, 🚧: work in progress, 🔮: planned):
+        Features:
 
         <ul>
-            <li>✅ Search through all CiviCRM entities: contacts, donations, memberships, events, etc.</li>
-            <li>✅ Show entities corresponding to a search query</li>
-            <li>✅ Find entities via a dynamic search form</li>
-            <li>✅ Present search results as a table</li>
-            <li>✅ Allow the user to modify the search form using the CiviCRM interface</li>
-            <li>✅ Allow the user to manipulate the entity search form as any FormBuilder form: Add columns, change its
-                style, integrate it into custom reports...</li>
-            <li>✅ Search through all text fields of managed entities: name, address, email, phone, etc.</li>
-            <li>✅ Index entities at installation time</li>
-            <li>🚧 Update the indexed entities automatically when they change: creation, update, deletion</li>
-            <li>🔮 For each entity in the search results, show a link to the entity</li>
-            <li>🔮 When clicking the link to an entity, open a CiviCRM page to view the entity</li>
-            <li>🔮 Run an advanced full-text search query</li>
-            <li>🔮 Perform advanced view operations: filtering, ordering, grouping</li>
-            <!--
-            <li>🔮 Handle a subset of the search syntax of Apache Lucene, including:
+            <li>
+                Implemented ✅
                 <ul>
-                    <li>Full-text search: <code>Bob Smith</code> searches for "Bob Smith" through all CiviCRM text
-                        fields</li>
-                    <li>Unquoted terms: <code>first_name:Bob</code></li>
-                    <li>Quoted phrases: <code>display_name:"Bob Smith"</code></li>
-                    <li>Regular expressions: <code>email:/.*smith@gmail\.com$/</code></li>
-                    <li>Implicit logical operators: <code>first_name:Bob first_name:Alice last_name:Smith</code>
-                        <br>⇒ First name is either Bob <em>or</em> Alice <em>and</em> last name is Smith
-                    </li>
-                    <li>Exclusions: <code>-first_name:Bob</code></li>
-                    <li>Match-all clause: <code>*:*</code> shows all entities</li>
+                    <li>Search through all CiviCRM entities: contacts, donations, memberships, events, etc.</li>
+                    <li>Show entities corresponding to a search query</li>
+                    <li>Find entities via a dynamic search form</li>
+                    <li>Present search results as a table</li>
+                    <li>Allow the user to modify the search form using the CiviCRM interface</li>
+                    <li>Allow the user to manipulate the entity search form as any FormBuilder form: Add columns,
+                        change its
+                        style, integrate it into custom reports...</li>
+                    <li>Search through all text fields of managed entities: name, address, email, phone, etc.</li>
+                    <li>Index entities at installation time</li>
+                    <li>Update the indexed entities automatically when they change: creation, update, deletion</li>
+                    <li>For each entity in the search results, show a link to the entity</li>
+                    <li>When clicking the link to an entity, open a CiviCRM page to view the entity</li>
                 </ul>
             </li>
-            -->
+            <li>Work in progress 🚧
+                <ul>
+                    <li>Show a link to the search form in the breadcrumbs when the user views the entity</li>
+                </ul>
+            </li>
+            <li>
+                Planned 🔮
+                <ul>
+                    <li>Update the indexed entities automatically when its related entities change</li>
+                    <li>Run an advanced full-text search query</li>
+                    <li>Perform advanced view operations: filtering, ordering, grouping</li>
+                    <!--
+                    <li>Handle a subset of the search syntax of Apache Lucene, including:
+                        <ul>
+                            <li>Full-text search: <code>Bob Smith</code> searches for "Bob Smith" through all CiviCRM text
+                                fields</li>
+                            <li>Unquoted terms: <code>first_name:Bob</code></li>
+                            <li>Quoted phrases: <code>display_name:"Bob Smith"</code></li>
+                            <li>Regular expressions: <code>email:/.*smith@gmail\.com$/</code></li>
+                            <li>Implicit logical operators: <code>first_name:Bob first_name:Alice last_name:Smith</code>
+                                <br>⇒ First name is either Bob <em>or</em> Alice <em>and</em> last name is Smith
+                            </li>
+                            <li>Exclusions: <code>-first_name:Bob</code></li>
+                            <li>Match-all clause: <code>*:*</code> shows all entities</li>
+                        </ul>
+                    </li>
+                    -->
+                </ul>
+            </li>
         </ul>
     </div>
 
