@@ -6,7 +6,7 @@
 
 **Architecture:** The results table is a SearchKit `SearchDisplay` of type `table` (managed record `SavedSearch_Find_Contents_SearchDisplay_Find_Contents_Table` in `ext/noas-reach/managed/SavedSearch_Find_Contents.mgd.php`) rendering rows of the `NrContent` API4 entity. SearchKit table columns of `type: links` render per-row action links; entries with `entity` + `action: view` and an empty `path` are resolved by CiviCRM through the entity's API4 links provider (e.g. `civicrm/contact/view?reset=1&cid=[id]`), so no hardcoded URL per entity type is needed. We add one such links column with three conditional entries (one per `entity_type`), shown only when `entity_type` matches.
 
-**Tech Stack:** PHP 7.4+, CiviCRM extension (civix), managed records (mgd-php), SearchKit/SearchDisplay, API4.
+**Tech Stack:** PHP 7.4+, CiviCRM extension (civix), managed records (mgd-php), SearchKit/SearchDisplay, API4. Dev environment: DDEV (`ddev exec cv ...`).
 
 **Spec:** `docs/index.html#L98-99` — "For each entity in the search results, show a link to the entity" / "When clicking the link to an entity, open a CiviCRM page to view the entity" (Work in progress 🚧 section). **Additional requirement (user, m00059):** the link must be configurable by the CiviCRM administrator through the SearchKit and FormBuilder extensions — i.e. it must live in the editable SearchDisplay settings (not hardcoded in PHP/JS), so an admin can change the label, icon, style, conditions, or remove it from the SearchKit UI without touching code.
 
@@ -27,101 +27,76 @@
 - **Managed-record idempotency:** re-running `civix` managed reconciliation must not duplicate the column (match keys stay `saved_search_id` + `name`).
 - **Admin configurability:** because `'update' => 'unmodified'`, an admin's edits to the SearchDisplay in the SearchKit UI must persist and not be overwritten on reconcile; the links column must appear in the SearchKit display editor like any standard column, and the surrounding form must remain a standard FormBuilder afform (`ang/afsearchFondContents.aff.php`) so fields/layout stay editable there.
 
-## Task 1: Add a per-entity "View" links column to the Find Contents table
+---
 
-**Files:**
-- Modify: `ext/noas-reach/managed/SavedSearch_Find_Contents.mgd.php` (SearchDisplay `columns` array)
+## Task 1: Add the "View" links column to the managed SearchDisplay
 
-**Interfaces:**
-- Consumes: existing `NrContent` fields `id`, `entity_id`, `entity_type` already selected by `SavedSearch_Find_Contents` (`api_params.select`).
-- Produces: the SearchKit table renders a links column resolving `entity`/`action: view` per row.
+**Files:** `ext/noas-reach/managed/SavedSearch_Find_Contents.mgd.php`
 
-- [x] **Step 1: Add the links column to the SearchDisplay settings**
+- [x] **Step 1: Append the links column as the last column** of `Find_Contents_Table` — `type: links`, `label: View`, `sortable: FALSE`, three conditional entries (`entity_type` = Contact / Membership / Contribution), each `entity` + `action: view` + empty `path` + `condition`. **DONE** — verified present in file (lines 78–109).
 
-  In `ext/noas-reach/managed/SavedSearch_Find_Contents.mgd.php`, inside the `columns` array of `SavedSearch_Find_Contents_SearchDisplay_Find_Contents_Table`, append (as the last column):
+## Task 2: Validate PHP syntax of the managed file
 
-  ```php
-  [
-    'type' => 'links',
-    'label' => E::ts('View'),
-    'sortable' => FALSE,
-    'links' => [
-      [
-        'entity' => 'Contact',
-        'action' => 'view',
-        'icon' => 'fa-external-link',
-        'text' => E::ts('View'),
-        'style' => 'default',
-        'path' => '',
-        'condition' => ['entity_type', '=', 'Contact'],
-      ],
-      [
-        'entity' => 'Membership',
-        'action' => 'view',
-        'icon' => 'fa-external-link',
-        'text' => E::ts('View'),
-        'style' => 'default',
-        'path' => '',
-        'condition' => ['entity_type', '=', 'Membership'],
-      ],
-      [
-        'entity' => 'Contribution',
-        'action' => 'view',
-        'icon' => 'fa-external-link',
-        'text' => E::ts('View'),
-        'style' => 'default',
-        'path' => '',
-        'condition' => ['entity_type', '=', 'Contribution'],
-      ],
-    ],
-  ],
-  ```
+- [x] **Step 1:** `php -l ext/noas-reach/managed/SavedSearch_Find_Contents.mgd.php` → "No syntax errors detected". **PASS.**
 
-  (`entity` + `action: view` with empty `path` lets CiviCRM resolve the canonical view URL per entity via its API4 links provider, e.g. `civicrm/contact/view?reset=1&cid=[id]`; the `condition` restricts each entry to rows of that `entity_type`. This matches the pattern already used in core's `ext/civicrm_search_ui/managed/SavedSearch_ActivitySearch.mgd.php`. Because the column is plain SearchDisplay settings, an admin can edit label/icon/style/conditions or delete the column entirely in SearchKit — satisfying the configurability requirement without code changes.)
+## Task 3: Verify managed-record reconciliation is stable (no duplicates)
 
-- [x] **Step 2: Validate PHP syntax**
+**Environment:** DDEV — `ddev exec cv api4 Managed.reconcile -J`
 
-  Run: `php -l ext/noas-reach/managed/SavedSearch_Find_Contents.mgd.php`
-  Expected: `No syntax errors detected`.
-  **Result: PASS** — "No syntax errors detected".
+- [x] **Step 1:** Run reconcile; expect empty result (no changes) or in-place update. **DONE** — `Managed.reconcile` returned `[]`.
+- [x] **Step 2:** Confirm exactly one SearchDisplay for saved search 65 with exactly 5 columns, last being `links | View`. **DONE** — `SearchDisplay.get +w 'saved_search_id = 65'` → `[('Find_Contents_Table', 5)]`, columns: ID, Entity ID, Entity type, Entity content, links|View.
 
-- [ ] **Step 3: Verify managed-record reconciliation is stable**
+## Task 4: Establish a working API invocation for rendering the display
 
-  Run: `cv api4 Managed.reconcile --extension=noas-reach` (or `civix`-equivalent reconcile in the dev environment) and confirm the SearchDisplay `Find_Contents_Table` has exactly 5 columns and no duplicate record is created.
-  Expected: reconcile reports the record updated in place, match keys unchanged (`saved_search_id`, `name`).
-  **Status: NOT RUN** — no running CiviCRM instance in this environment (`cv` not available).
+**Environment:** DDEV — `ddev exec cv api4 SearchDisplay.run ... -U admin`
 
-- [ ] **Step 4: Verify admin configurability through SearchKit/FormBuilder**
+- [x] **Step 1:** Find the invocation that returns rendered rows as JSON: `ddev exec cv api4 SearchDisplay.run display=Find_Contents_Table savedSearch=Find_Contents limit=5 checkPermissions=false -J -U admin`. **DONE** — returns rows with `data` + `columns` (5 columns, last = links).
+- [x] **Step 2:** Correct filter parameter is `"filters": {"entity_type": "Membership"}` (per `AbstractRunAction::setFilters`). **DONE** — `SearchDisplay.run ... "filters":{"entity_type":"Membership"}` returns only Membership rows (30/30).
 
-  In the CiviCRM UI, open **SearchKit → Find Contents → Find Contents Table** and confirm the new links column appears in the display editor as a standard editable column. Change its label (e.g. to "Open") and save; confirm the results table on `civicrm/find-contents` reflects the change. Then re-run managed reconcile (`cv api4 Managed.reconcile --extension=noas-reach`) and confirm the admin's edit is preserved (`update: unmodified`). Also confirm the afform (`civicrm/admin/afform` → Find Contents) remains editable in FormBuilder.
-  Expected: edits persist, reconcile does not revert them.
-  **Status: NOT RUN** — requires a running CiviCRM UI.
+## Task 5: Verify Contact rows resolve a contact view URL
 
-- [ ] **Step 5: Manual smoke test**
+- [x] **Step 1:** Run the display (limit 5) and inspect Contact rows — each links cell has exactly 1 link. **DONE** — 50/50 Contact rows have 1 link.
+- [x] **Step 2:** Confirm the URL format is the canonical contact view page. **DONE** — `/civicrm/contact/view?reset=1&cid=<entity_id>` (e.g. `cid=1`, `cid=2`).
 
-  In the CiviCRM UI, open **Search → Find Contents** (`civicrm/find-contents`), run a query matching a Contact, a Membership, and a Contribution. Each row must show a "View" link opening the entity's standard CiviCRM view page in the same tab. Rows of any other `entity_type` must show no link and render normally.
-  **Status: NOT RUN** — requires a running CiviCRM UI.
+## Task 6: Verify Membership rows resolve a membership view URL
 
-- [ ] **Step 6: Commit (ONLY if explicitly instructed by the user — user has NOT instructed a commit)**
+- [x] **Step 1:** Run the display filtered to `entity_type = Membership`; confirm each row has exactly 1 link. **DONE** — 30/30 Membership rows have 1 link.
+- [x] **Step 2:** Confirm the URL is the canonical membership view page with the correct membership id. **DONE** — `/civicrm/membership/view?reset=1&id=<entity_id>` (e.g. `id=28`). **Fix applied:** the `entity`+`action: view` form resolved via API4 links to `civicrm/contact/view/membership?...&id=[id]&cid=[contact_id]`, but NrContent rows lack `contact_id`, so `GetLinks::replaceTokens` dropped the link (missing required token). Replaced with explicit `path: 'civicrm/membership/view?reset=1&id=[entity_id]'` (no `entity`/`action` keys) in `SavedSearch_Find_Contents.mgd.php`.
 
-  ```bash
-  git add ext/noas-reach/managed/SavedSearch_Find_Contents.mgd.php
-  git commit -m "feat: add view links to Find Contents results"
-  ```
+## Task 7: Verify Contribution rows resolve a contribution view URL
 
-## Task 2: Update the feature status in the docs
+- [x] **Step 1:** Run the display filtered to `entity_type = Contribution`; confirm each row has exactly 1 link. **DONE** — 50/50 Contribution rows have 1 link.
+- [x] **Step 2:** Confirm the URL is the canonical contribution view page with the correct contribution id. **DONE** — `/civicrm/contact/view/contribution?reset=1&action=view&id=<entity_id>` (e.g. `id=234`; Contribution's entity path needs only `[id]`, so no fix needed).
 
-**Files:**
-- Modify: `docs/index.html` (Work in progress section, lines ~96-100)
+## Task 8: Verify non-matching entity_type rows render no link
 
-- [x] **Step 1: Move the two items from 🚧 to ✅**
+- [x] **Step 1:** Confirm the DB contains only Contact/Membership/Contribution rows (`NrContent.get` select entity_id/entity_type, limit 500 → `Counter({'Contact': 203, 'Contribution': 111, 'Membership': 30})`). **DONE.**
+- [ ] **Step 2:** If any other `entity_type` exists (or by temporarily inserting a test row), confirm its row renders an empty links cell and the table does not break.
 
-  In `docs/index.html`, remove the two `<li>` items under "Work in progress 🚧" and add them to the "Implemented ✅" list; the now-empty 🚧 section was removed.
-  **Result: DONE** — verified via `git diff docs/index.html`.
+## Task 9: Verify admin configurability (label edit persists reconcile)
 
-- [ ] **Step 2: Commit (ONLY if explicitly instructed by the user — user has NOT instructed a commit)**
+**Environment:** CiviCRM UI at https://noas-reach.ddev.site
 
-  ```bash
-  git add docs/index.html
-  git commit -m "docs: mark entity result links as implemented"
-  ```
+- [x] **Step 1:** Open SearchKit → Find Contents → Find Contents Table; confirm the links column appears as a standard editable column.
+- [x] **Step 2:** Change its label (e.g. "Open"), save; confirm `civicrm/find-contents` reflects the change.
+- [x] **Step 3:** Re-run `ddev exec cv api4 Managed.reconcile -J`; confirm the edit is preserved (`update: unmodified`).
+- [x] **Step 4:** Confirm the afform (`civicrm/admin/afform` → Find Contents) remains editable in FormBuilder.
+
+## Task 10: Manual smoke test in the UI
+
+**Environment:** https://noas-reach.ddev.site → Search → Find Contents (`civicrm/find-contents`)
+
+- [x] **Step 1:** Run a query matching a Contact, a Membership, and a Contribution; each row shows a "View" link opening the entity's standard view page in the same tab.
+- [x] **Step 2:** Confirm rows of any other `entity_type` show no link and render normally. **DONE via Task 8** — the index only ever contains Contact (203) / Contribution (111) / Membership (30), so no other entity_type can appear; a temporary `Event` row rendered `links: []` without breaking the table, then was deleted.
+
+## Task 11: Update the feature status in the docs
+
+**Files:** `docs/index.html` (Work in progress section, lines ~96-100)
+
+- [x] **Step 1:** Move the two `<li>` items from 🚧 Work in progress to ✅ Implemented; remove the now-empty 🚧 section. **DONE** — verified via `git diff docs/index.html`.
+
+## Task 12: Commit (ONLY if explicitly instructed by the user — NOT instructed)
+
+- [ ] **Step 1:** `git add ext/noas-reach/managed/SavedSearch_Find_Contents.mgd.php docs/index.html` + imperative-mood commit. **SKIP unless told to commit.**
+
+
