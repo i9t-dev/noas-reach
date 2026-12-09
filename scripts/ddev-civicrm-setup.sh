@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-# https://download.civicrm.org/release/6.20.2
-CIVICRM_VERSION=6.20.2
+# https://download.civicrm.org/release/6.21.1
+CIVICRM_VERSION=6.21.1
 
 CLI_TOOLS_VERSION=v2026.03.20.1773986462
 
