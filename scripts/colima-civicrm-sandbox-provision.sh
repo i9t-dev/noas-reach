@@ -119,7 +119,7 @@ fi
 if ! wp core is-installed --path="$WP_PATH" --allow-root 2>/dev/null; then
   log "installing WordPress core"
   wp core install --path="$WP_PATH" --allow-root \
-    --url="http://${VM_IP}/wordpress" \
+    --url="http://${VM_IP}" \
     --title="CiviCRM Sandbox" \
     --admin_user="$WP_ADMIN_USER" \
     --admin_password="$WP_ADMIN_PASS" \
@@ -144,7 +144,7 @@ wp plugin activate civicrm --path="$WP_PATH" --allow-root
 log "running CiviCRM installer via cv core:install"
 cd "$WP_PATH"
 cv core:install \
-  --cms-base-url="http://${VM_IP}/wordpress" \
+  --url="http://${VM_IP}" \
   --db="mysql://${DB_USER}:${DB_PASS}@localhost/${DB_NAME}" \
   -m loadGenerated=1 \
   -m "extras.adminUser=${WP_ADMIN_USER}" \
