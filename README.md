@@ -55,3 +55,10 @@ The VM IP is shown by `colima ip -p civicrm-release-sandbox`. Re-running the
 script is safe (provisioning is skipped unless `--force` is passed). Stop or
 delete the sandbox with `colima stop -p civicrm-release-sandbox` /
 `colima delete -p civicrm-release-sandbox`.
+
+The steps are also available as standalone scripts:
+
+- `./scripts/colima-civicrm-sandbox-ensure-profile.sh` — create/start the
+  profile and print its VM address.
+- `./scripts/colima-civicrm-sandbox-verify.sh [VM_ADDR]` — run the health
+  checks against a running sandbox.
