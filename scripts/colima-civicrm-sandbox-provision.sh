@@ -129,10 +129,10 @@ fi
 # -- CiviCRM --
 # Fetch the official CiviCRM wordpress plugin distribution
 log "downloading CiviCRM ${CIVICRM_VERSION} wordpress distribution"
-curl -fsSL "https://download.civicrm.org/civicrm-${CIVICRM_VERSION}-wordpress.tar.gz" -o /tmp/civicrm-wordpress.tar.gz
+curl -fsSL "https://download.civicrm.org/civicrm-${CIVICRM_VERSION}-wordpress.zip" -o /tmp/civicrm-wordpress.zip
 
 log "extracting CiviCRM into wp-content/plugins"
-tar -xzf /tmp/civicrm-wordpress.tar.gz -C "${WP_PATH}/wp-content/plugins/"
+unzip -q /tmp/civicrm-wordpress.zip -C "${WP_PATH}/wp-content/plugins/"
 
 log "installing civicrm cli-tools via composer"
 cd "$WP_PATH"
