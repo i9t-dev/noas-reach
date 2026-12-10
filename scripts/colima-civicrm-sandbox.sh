@@ -35,7 +35,6 @@ require_cmd() {
 # -- Steps --
 ensure_colima() {
   # Verify colima is installed, else hint at install
-  # Verify colima is installed, else hint at install
   if ! command -v colima >/dev/null 2>&1; then
     log "ERROR: colima not found. Install with: brew install colima"
     return 1
@@ -43,6 +42,12 @@ ensure_colima() {
   # Show colima version for the log
   colima version
   log "colima OK"
+}
+
+ensure_profile() {
+  # Call the standalone ensure-profile script, capture its VM address
+  VM_ADDR="$("$ENSURE_PROFILE_SCRIPT")"
+  log "VM address: ${VM_ADDR}"
 }
 
 provision_vm() {
@@ -63,6 +68,11 @@ provision_vm() {
     WP_ADMIN_EMAIL="$WP_ADMIN_EMAIL" \
     bash /tmp/colima-civicrm-sandbox-provision.sh
   log "provisioning complete"
+}
+
+verify() {
+  # Call the standalone verify script with the VM address
+  "$VERIFY_SCRIPT" "$VM_ADDR"
 }
 
 main() {
