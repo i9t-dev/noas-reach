@@ -103,22 +103,28 @@ FLUSH PRIVILEGES;
 SQL
 
 # -- WordPress --
-# Fetch latest WordPress core into the target path
-log "downloading WordPress"
 mkdir -p "$WP_PATH"
-wp core download --path="$WP_PATH" --allow-root
-
-log "creating wp-config.php"
-wp config create --path="$WP_PATH" --allow-root \
-  --dbname="$DB_NAME" --dbuser="$DB_USER" --dbpass="$DB_PASS" --dbhost="localhost"
-
-log "installing WordPress core"
-wp core install --path="$WP_PATH" --allow-root \
-  --url="http://${VM_IP}/wordpress" \
-  --title="CiviCRM Sandbox" \
-  --admin_user="$WP_ADMIN_USER" \
-  --admin_password="$WP_ADMIN_PASS" \
-  --admin_email="$WP_ADMIN_EMAIL"
+# Download WP core only if not already present (idempotent)
+if [ ! -f "${WP_PATH}/wp-includes/version.php" ]; then
+  log "downloading WordPress"
+  wp core download --path="$WP_PATH" --allow-root
+fi
+# Create wp-config only if missing (idempotent)
+if [ ! -f "${WP_PATH}/wp-config.php" ]; then
+  log "creating wp-config.php"
+  wp config create --path="$WP_PATH" --allow-root \
+    --dbname="$DB_NAME" --dbuser="$DB_USER" --dbpass="$DB_PASS" --dbhost="localhost"
+fi
+# Install WP core only if not already installed (idempotent)
+if ! wp core is-installed --path="$WP_PATH" --allow-root 2>/dev/null; then
+  log "installing WordPress core"
+  wp core install --path="$WP_PATH" --allow-root \
+    --url="http://${VM_IP}/wordpress" \
+    --title="CiviCRM Sandbox" \
+    --admin_user="$WP_ADMIN_USER" \
+    --admin_password="$WP_ADMIN_PASS" \
+    --admin_email="$WP_ADMIN_EMAIL"
+fi
 
 # -- CiviCRM --
 # Fetch the official CiviCRM wordpress plugin distribution
