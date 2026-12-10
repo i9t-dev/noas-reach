@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Verify the sandbox from the host: WP, wp-admin, CiviCRM, MariaDB.
+# Verify sandbox from host: WP, wp-admin, CiviCRM, MariaDB.
 # Usage: colima-civicrm-sandbox-verify.sh [VM_ADDR]
-# Falls back to `colima ip` for the default profile if no address given.
 
 set -euo pipefail
 

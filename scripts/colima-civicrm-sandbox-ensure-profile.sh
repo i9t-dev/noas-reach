@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create or start the Colima sandbox profile, print its VM address.
+# Create/start the Colima profile, print its VM address.
 
 set -euo pipefail
 
