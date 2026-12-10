@@ -56,17 +56,14 @@ provision_vm() {
     log "VM already provisioned (use --force to re-provision)"
     return 0
   fi
-  log "copying provision script into VM"
-  # Copy provisioner into the guest over colima scp
-  colima scp -p "$PROFILE" "$PROVISION_SCRIPT" "default:/tmp/colima-civicrm-sandbox-provision.sh"
-  log "running provisioning inside VM (this takes a while)"
-  # Run provisioner with config passed as env vars
-  colima ssh -p "$PROFILE" -- env \
+  log "streaming provision script into VM"
+  # Stream provisioner over ssh stdin (colima has no scp), run with sudo
+  cat "$PROVISION_SCRIPT" | colima ssh -p "$PROFILE" -- sudo env \
     CIVICRM_VERSION="$CIVICRM_VERSION" \
     WP_ADMIN_USER="$WP_ADMIN_USER" \
     WP_ADMIN_PASS="$WP_ADMIN_PASS" \
     WP_ADMIN_EMAIL="$WP_ADMIN_EMAIL" \
-    bash /tmp/colima-civicrm-sandbox-provision.sh
+    bash -s
   log "provisioning complete"
 }
 
