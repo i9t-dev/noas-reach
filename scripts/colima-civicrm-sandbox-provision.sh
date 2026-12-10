@@ -134,16 +134,16 @@ curl -fsSL "https://download.civicrm.org/civicrm-${CIVICRM_VERSION}-wordpress.zi
 log "extracting CiviCRM into wp-content/plugins"
 unzip -q -d "${WP_PATH}/wp-content/plugins/" /tmp/civicrm-wordpress.zip
 
-log "installing civicrm cli-tools via composer"
-cd "$WP_PATH"
-composer require "civicrm/cli-tools:${CLI_TOOLS_VERSION}" --no-scripts --no-interaction
+log "downloading cv.phar directly"
+curl -fsSL "https://download.civicrm.org/cv.phar" -o /usr/local/bin/cv
+chmod +x /usr/local/bin/cv
 
 log "activating civicrm plugin"
 wp plugin activate civicrm --path="$WP_PATH" --allow-root
 
 log "running CiviCRM installer via cv core:install"
-wp eval 'require_once "wp-content/plugins/civicrm/civicrm/bin/cv";' --path="$WP_PATH" --allow-root 2>/dev/null || true
-vendor/bin/cv core:install \
+cd "$WP_PATH"
+cv core:install \
   --cms-base-url="http://${VM_IP}/wordpress" \
   --db="mysql://${DB_USER}:${DB_PASS}@localhost/${DB_NAME}" \
   -m loadGenerated=1 \
