@@ -132,7 +132,7 @@ log "downloading CiviCRM ${CIVICRM_VERSION} wordpress distribution"
 curl -fsSL "https://download.civicrm.org/civicrm-${CIVICRM_VERSION}-wordpress.zip" -o /tmp/civicrm-wordpress.zip
 
 log "extracting CiviCRM into wp-content/plugins"
-unzip -q /tmp/civicrm-wordpress.zip -C "${WP_PATH}/wp-content/plugins/"
+unzip -q -d "${WP_PATH}/wp-content/plugins/" /tmp/civicrm-wordpress.zip
 
 log "installing civicrm cli-tools via composer"
 cd "$WP_PATH"
