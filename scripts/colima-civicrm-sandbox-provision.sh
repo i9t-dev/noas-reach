@@ -12,7 +12,7 @@ export DEBIAN_FRONTEND=noninteractive
 CIVICRM_VERSION="${CIVICRM_VERSION:-6.21.1}"
 WP_ADMIN_USER="${WP_ADMIN_USER:-admin}"     # from host script env
 WP_ADMIN_PASS="${WP_ADMIN_PASS:-admin}"     # from host script env
-WP_ADMIN_EMAIL="${WP_ADMIN_EMAIL:-root@localhost}"
+WP_ADMIN_EMAIL="${WP_ADMIN_EMAIL:-admin@example.org}"
 WP_PATH="/var/www/html/wordpress"           # WordPress install path
 DB_NAME="wordpress"                         # MariaDB database name
 DB_USER="wp"                                # MariaDB user
@@ -38,7 +38,7 @@ apt-get install -y \
   php8.3-mysql php8.3-gd php8.3-curl php8.3-mbstring \
   php8.3-xml php8.3-zip php8.3-intl php8.3-bcmath \
   php8.3-soap php8.3-fileinfo \
-  unzip curl composer ca-certificates mysql-client
+  unzip curl composer ca-certificates
 
 log "installing wp-cli phar"
 curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /usr/local/bin/wp

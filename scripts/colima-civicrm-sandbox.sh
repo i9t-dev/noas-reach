@@ -8,7 +8,7 @@ PROFILE="civicrm-release-sandbox"   # fixed Colima profile name
 CIVICRM_VERSION="6.21.1"             # matches scripts/ddev-civicrm-setup.sh
 WP_ADMIN_USER="admin"                # WP admin username for the sandbox
 WP_ADMIN_PASS="admin"                # WP admin password (dev only!)
-WP_ADMIN_EMAIL="root@localhost"      # WP admin email
+WP_ADMIN_EMAIL="admin@example.org"      # WP admin email
 VM_ADDR=""                           # resolved later via colima ip
 FORCE=0                              # set to 1 by --force flag
 
