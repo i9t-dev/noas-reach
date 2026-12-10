@@ -18,8 +18,8 @@ main() {
   # Resolve VM address from arg or colima
   local VM_ADDR="${1:-}"
   if [ -z "$VM_ADDR" ]; then
-    # Get VM IP from colima when not passed explicitly
-    VM_ADDR="$(colima ip -p "$PROFILE")"
+    # Get VM IP from ensure-profile helper when not passed
+    VM_ADDR="$("${SCRIPT_DIR:-$(dirname "${BASH_SOURCE[0]}")}/colima-civicrm-sandbox-ensure-profile.sh")"
   fi
   log "verifying against ${VM_ADDR}"
   # WordPress homepage reachable from the host

@@ -39,7 +39,12 @@ main() {
       --arch "$(uname -m)" --vm-type "$vm_type"
   fi
   # Print the VM IP so the caller can capture it
-  colima ip -p "$PROFILE"
+  if colima ip -p "$PROFILE" 2>/dev/null; then
+    return 0
+  fi
+  # Fallback: read the VM IPv4 from the lima serial log
+  grep -oE '192\.168\.[0-9]+\.[0-9]+' \
+    "${HOME}/.colima/_lima/colima-${PROFILE}/serial.log" | sort -u | tail -1
 }
 
 main "$@"
