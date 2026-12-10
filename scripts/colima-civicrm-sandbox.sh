@@ -6,18 +6,17 @@ set -euo pipefail
 # -- Configuration --
 PROFILE="civicrm-release-sandbox"   # fixed Colima profile name
 CIVICRM_VERSION="6.21.1"             # matches scripts/ddev-civicrm-setup.sh
-VM_CPUS="2"                          # keep Colima default CPU count
-VM_MEMORY="4"                        # GiB; practical minimum for CiviCRM
-VM_DISK="60"                         # GiB disk for the VM
 WP_ADMIN_USER="admin"                # WP admin username for the sandbox
 WP_ADMIN_PASS="admin"                # WP admin password (dev only!)
 WP_ADMIN_EMAIL="root@localhost"      # WP admin email
 VM_ADDR=""                           # resolved later via colima ip
 FORCE=0                              # set to 1 by --force flag
 
-# Find provisioner next to this script
+# Find sibling scripts next to this script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROVISION_SCRIPT="${SCRIPT_DIR}/colima-civicrm-sandbox-provision.sh"
+ENSURE_PROFILE_SCRIPT="${SCRIPT_DIR}/colima-civicrm-sandbox-ensure-profile.sh"
+VERIFY_SCRIPT="${SCRIPT_DIR}/colima-civicrm-sandbox-verify.sh"
 
 # -- Helpers --
 log() {
@@ -46,26 +45,8 @@ ensure_colima() {
 }
 
 ensure_profile() {
-  # Create the profile if absent, start it if stopped
-  if colima list | grep -q "^${PROFILE}"; then
-    log "profile '${PROFILE}' exists"
-    if ! colima status -p "$PROFILE" 2>/dev/null | grep -q Running; then
-      # Start existing stopped profile with defaults
-      colima start --profile "$PROFILE"
-    fi
-  else
-    log "creating profile '${PROFILE}' (cpus=${VM_CPUS} mem=${VM_MEMORY}GiB disk=${VM_DISK}GiB)"
-    local vm_type="qemu"
-    if [ "$(uname -m)" = "arm64" ]; then
-      vm_type="vz"
-    fi
-    # Create new VM with small resource footprint
-    colima start --profile "$PROFILE" \
-      --cpu "$VM_CPUS" --memory "$VM_MEMORY" --disk "$VM_DISK" \
-      --arch "$(uname -m)" --vm-type "$vm_type"
-  fi
-  # Resolve the VM IP for host-side access
-  VM_ADDR="$(colima ip -p "$PROFILE")"
+  # Delegate profile lifecycle to the standalone script
+  VM_ADDR="$("$ENSURE_PROFILE_SCRIPT")"
   log "VM address: ${VM_ADDR}"
 }
 
@@ -90,33 +71,8 @@ provision_vm() {
 }
 
 verify() {
-  # WordPress homepage reachable from the host
-  log "verify: curl http://${VM_ADDR}/wordpress/ from host"
-  curl -fsS "http://${VM_ADDR}/wordpress/" | grep -q "<title>"
-  # WP admin reachable from the host (200 or redirect)
-  log "verify: wp-admin reachable from host"
-  local code
-  code="$(curl -sS -o /dev/null -w '%{http_code}' "http://${VM_ADDR}/wordpress/wp-admin/")"
-  case "$code" in 200|302) ;; *) log "ERROR: wp-admin returned HTTP ${code}"; return 1;; esac
-  # CiviCRM initialized inside the VM
-  log "verify: CiviCRM initializes in VM"
-  local fw
-  fw="$(colima ssh -p "$PROFILE" -- wp eval 'civicrm_initialize(); echo CRM_Core_Config::singleton()->userFramework;' --path=/var/www/html/wordpress --allow-root)"
-  [ "$fw" = "WordPress" ] || { log "ERROR: CiviCRM userFramework='${fw}'"; return 1; }
-  # MariaDB reachable from the host on 3306
-  log "verify: MariaDB reachable from host on ${VM_ADDR}:3306"
-  colima ssh -p "$PROFILE" -- mysql -h "$VM_ADDR" -P 3306 -uwp -pwp wordpress -e 'SELECT 1' >/dev/null
-  log "all verification checks passed"
-  echo
-  echo "=================================================="
-  echo " CiviCRM sandbox is up"
-  echo " WordPress:   http://${VM_ADDR}/wordpress/"
-  echo " CiviCRM:     http://${VM_ADDR}/wordpress/wp-admin/admin.php?page=CiviCRM"
-  echo " WP admin:    ${WP_ADMIN_USER} / ${WP_ADMIN_PASS}"
-  echo " MariaDB:     mysql -h ${VM_ADDR} -P 3306 -uwp -pwp wordpress"
-  echo " Stop:        colima stop -p ${PROFILE}"
-  echo " Delete:      colima delete -p ${PROFILE}"
-  echo "=================================================="
+  # Delegate all checks to the standalone verify script
+  "$VERIFY_SCRIPT" "$VM_ADDR"
 }
 
 main() {

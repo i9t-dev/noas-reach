@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Create or start the Colima sandbox profile, print its VM address.
+
+set -euo pipefail
+
+# -- Configuration --
+PROFILE="civicrm-release-sandbox"   # fixed Colima profile name
+VM_CPUS="2"                          # keep Colima default CPU count
+VM_MEMORY="4"                        # GiB; practical minimum for CiviCRM
+VM_DISK="60"                         # GiB disk for the VM
+
+log() {
+  # Prefix every log line for greppable output
+  echo "[ensure-profile] $*"
+}
+
+main() {
+  # Verify colima is installed before doing anything
+  if ! command -v colima >/dev/null 2>&1; then
+    log "ERROR: colima not found. Install with: brew install colima"
+    return 1
+  fi
+  # Create the profile if absent, start it if stopped
+  if colima list | grep -q "^${PROFILE}"; then
+    log "profile '${PROFILE}' exists"
+    if ! colima status -p "$PROFILE" 2>/dev/null | grep -q Running; then
+      # Start existing stopped profile with defaults
+      colima start --profile "$PROFILE"
+    fi
+  else
+    log "creating profile '${PROFILE}'"
+    local vm_type="qemu"
+    if [ "$(uname -m)" = "arm64" ]; then
+      vm_type="vz"
+    fi
+    # Create new VM with small resource footprint
+    colima start --profile "$PROFILE" \
+      --cpu "$VM_CPUS" --memory "$VM_MEMORY" --disk "$VM_DISK" \
+      --arch "$(uname -m)" --vm-type "$vm_type"
+  fi
+  # Print the VM IP so the caller can capture it
+  colima ip -p "$PROFILE"
+}
+
+main "$@"
