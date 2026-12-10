@@ -132,7 +132,7 @@ log "downloading CiviCRM ${CIVICRM_VERSION} wordpress distribution"
 curl -fsSL "https://download.civicrm.org/civicrm-${CIVICRM_VERSION}-wordpress.zip" -o /tmp/civicrm-wordpress.zip
 
 log "extracting CiviCRM into wp-content/plugins"
-unzip -q -d "${WP_PATH}/wp-content/plugins/" /tmp/civicrm-wordpress.zip
+unzip -q -o -d "${WP_PATH}/wp-content/plugins/" /tmp/civicrm-wordpress.zip </dev/null
 
 log "downloading cv.phar directly"
 curl -fsSL "https://download.civicrm.org/cv.phar" -o /usr/local/bin/cv
