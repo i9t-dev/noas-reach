@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Host-side driver: create Colima profile, provision VM, verify.
+# Host driver: create profile, provision VM, verify.
 
 set -euo pipefail
 
-# --- Configuration -----------------------------------------------------------
+# -- Configuration --
 PROFILE="civicrm-release-sandbox"
 CIVICRM_VERSION="6.21.1"
 VM_CPUS="2"
@@ -18,7 +18,7 @@ FORCE=0
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROVISION_SCRIPT="${SCRIPT_DIR}/colima-civicrm-sandbox-provision.sh"
 
-# --- Helpers -----------------------------------------------------------------
+# -- Helpers --
 log() {
   # Prefix every log line for greppable output
   echo "[colima-sandbox] $*"
@@ -32,7 +32,7 @@ require_cmd() {
   fi
 }
 
-# --- Steps -------------------------------------------------------------------
+# -- Steps --
 ensure_colima() {
   # Verify colima is installed, else hint at install
   if ! command -v colima >/dev/null 2>&1; then
