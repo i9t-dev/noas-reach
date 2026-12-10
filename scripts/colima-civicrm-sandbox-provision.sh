@@ -10,14 +10,15 @@ export DEBIAN_FRONTEND=noninteractive
 # -- Configuration --
 # CiviCRM version passed from host script
 CIVICRM_VERSION="${CIVICRM_VERSION:-6.21.1}"
-WP_ADMIN_USER="${WP_ADMIN_USER:-admin}"
-WP_ADMIN_PASS="${WP_ADMIN_PASS:-admin}"
+WP_ADMIN_USER="${WP_ADMIN_USER:-admin}"     # from host script env
+WP_ADMIN_PASS="${WP_ADMIN_PASS:-admin}"     # from host script env
 WP_ADMIN_EMAIL="${WP_ADMIN_EMAIL:-root@localhost}"
-WP_PATH="/var/www/html/wordpress"
-DB_NAME="wordpress"
-DB_USER="wp"
-DB_PASS="wp"
-CLI_TOOLS_VERSION="v2026.03.20.1773986462"
+WP_PATH="/var/www/html/wordpress"           # WordPress install path
+DB_NAME="wordpress"                         # MariaDB database name
+DB_USER="wp"                                # MariaDB user
+DB_PASS="wp"                                # MariaDB password
+CLI_TOOLS_VERSION="v2026.03.20.1773986462"  # same as ddev setup script
+# First IP of the VM, used for WP/CiviCRM URLs
 VM_IP="$(hostname -I | awk '{print $1}')"
 
 log() {

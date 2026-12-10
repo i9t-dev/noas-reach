@@ -4,17 +4,18 @@
 set -euo pipefail
 
 # -- Configuration --
-PROFILE="civicrm-release-sandbox"
-CIVICRM_VERSION="6.21.1"
-VM_CPUS="2"
-VM_MEMORY="4"
-VM_DISK="60"
-WP_ADMIN_USER="admin"
-WP_ADMIN_PASS="admin"
-WP_ADMIN_EMAIL="root@localhost"
-VM_ADDR=""
-FORCE=0
+PROFILE="civicrm-release-sandbox"   # fixed Colima profile name
+CIVICRM_VERSION="6.21.1"             # matches scripts/ddev-civicrm-setup.sh
+VM_CPUS="2"                          # keep Colima default CPU count
+VM_MEMORY="4"                        # GiB; practical minimum for CiviCRM
+VM_DISK="60"                         # GiB disk for the VM
+WP_ADMIN_USER="admin"                # WP admin username for the sandbox
+WP_ADMIN_PASS="admin"                # WP admin password (dev only!)
+WP_ADMIN_EMAIL="root@localhost"      # WP admin email
+VM_ADDR=""                           # resolved later via colima ip
+FORCE=0                              # set to 1 by --force flag
 
+# Resolve script dir so provisioner is found next to this script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROVISION_SCRIPT="${SCRIPT_DIR}/colima-civicrm-sandbox-provision.sh"
 
