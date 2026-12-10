@@ -10,8 +10,8 @@ VM_MEMORY="4"                        # GiB; practical minimum for CiviCRM
 VM_DISK="60"                         # GiB disk for the VM
 
 log() {
-  # Prefix every log line for greppable output
-  echo "[ensure-profile] $*"
+  # Log to stderr so stdout stays clean for the VM address
+  echo "[ensure-profile] $*" >&2
 }
 
 main() {

@@ -59,8 +59,11 @@ done
 
 # -- Services --
 # Enable services at boot and start them now
-log "enabling and starting apache, mariadb, php-fpm"
+log "enabling apache php-fpm proxy and starting services"
+a2enmod proxy_fcgi setenvif rewrite
+a2enconf php8.3-fpm
 systemctl enable --now apache2 mariadb php8.3-fpm
+systemctl restart apache2
 
 # -- Apache vhost --
 cat > /etc/apache2/sites-available/wordpress.conf <<EOF
@@ -150,6 +153,9 @@ cv core:install \
   -m "extras.adminUser=${WP_ADMIN_USER}" \
   -m "extras.adminPass=${WP_ADMIN_PASS}" \
   -m "extras.adminEmail=${WP_ADMIN_EMAIL}"
+
+log "fixing ownership for www-data writes"
+chown -R www-data:www-data "${WP_PATH}/wp-content/uploads"
 
 log "verifying civicrm.settings.php exists"
 test -f "${WP_PATH}/wp-content/uploads/civicrm/civicrm.settings.php"
