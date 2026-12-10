@@ -15,7 +15,7 @@ WP_ADMIN_EMAIL="root@localhost"      # WP admin email
 VM_ADDR=""                           # resolved later via colima ip
 FORCE=0                              # set to 1 by --force flag
 
-# Resolve script dir so provisioner is found next to this script
+# Find provisioner next to this script
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROVISION_SCRIPT="${SCRIPT_DIR}/colima-civicrm-sandbox-provision.sh"
 
