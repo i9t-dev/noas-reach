@@ -19,7 +19,8 @@ DB_USER="wp"                                # MariaDB user
 DB_PASS="wp"                                # MariaDB password
 CLI_TOOLS_VERSION="v2026.03.20.1773986462"  # same as ddev setup script
 # First IP of the VM, used for WP/CiviCRM URLs
-VM_IP="$(hostname -I | awk '{print $1}')"
+VM_IP="$(hostname -I | awk "{print \$1}")"
+SITE_URL="${SITE_URL:-http://${VM_IP}}"
 
 log() {
   # Prefix every log line for greppable output
@@ -122,7 +123,7 @@ fi
 if ! wp core is-installed --path="$WP_PATH" --allow-root 2>/dev/null; then
   log "installing WordPress core"
   wp core install --path="$WP_PATH" --allow-root \
-    --url="http://${VM_IP}" \
+    --url="${SITE_URL}" \
     --title="CiviCRM Sandbox" \
     --admin_user="$WP_ADMIN_USER" \
     --admin_password="$WP_ADMIN_PASS" \
@@ -147,7 +148,7 @@ wp plugin activate civicrm --path="$WP_PATH" --allow-root
 log "running CiviCRM installer via cv core:install"
 cd "$WP_PATH"
 cv core:install \
-  --url="http://${VM_IP}" \
+  --url="${SITE_URL}" \
   --db="mysql://${DB_USER}:${DB_PASS}@localhost/${DB_NAME}" \
   -m loadGenerated=1 \
   -m "extras.adminUser=${WP_ADMIN_USER}" \
