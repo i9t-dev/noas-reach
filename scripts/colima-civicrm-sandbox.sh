@@ -45,7 +45,7 @@ ensure_colima() {
 }
 
 ensure_profile() {
-  # Delegate profile lifecycle to the standalone script
+  # Call the standalone ensure-profile script, capture its VM address
   VM_ADDR="$("$ENSURE_PROFILE_SCRIPT")"
   log "VM address: ${VM_ADDR}"
 }
@@ -71,7 +71,7 @@ provision_vm() {
 }
 
 verify() {
-  # Delegate all checks to the standalone verify script
+  # Call the standalone verify script with the VM address
   "$VERIFY_SCRIPT" "$VM_ADDR"
 }
 
@@ -87,9 +87,12 @@ main() {
   require_cmd colima
   require_cmd curl
   ensure_colima
-  ensure_profile
+  # Call standalone ensure-profile script, capture VM address
+  VM_ADDR="$("$ENSURE_PROFILE_SCRIPT")"
+  log "VM address: ${VM_ADDR}"
   provision_vm
-  verify
+  # Call standalone verify script with the VM address
+  "$VERIFY_SCRIPT" "$VM_ADDR"
 }
 
 main "$@"
