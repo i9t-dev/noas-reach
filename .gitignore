@@ -12,3 +12,4 @@ ext/noas-reach/js/dist
 .ddev
 vendor
 ext/dist
+.pi/
