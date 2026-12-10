@@ -32,3 +32,26 @@ Invalid arguments supplied. Please use 'ddev hostname [hostname] [ip]'
 
 % sudo ddev hostname noas-reach.ddev.site 127.0.0.1
 ```
+
+### Colima sandbox (CiviCRM on WordPress in a VM)
+
+Alternatively, boot a dedicated [Colima](https://github.com/abiosoft/colima) VM
+profile that runs a full CiviCRM-on-WordPress stack:
+
+```shell-session
+% ./scripts/colima-civicrm-sandbox.sh
+```
+
+The script creates the `civicrm-release-sandbox` profile, installs Apache,
+PHP 8.3, MariaDB and WordPress inside it, installs CiviCRM 6.21.1, and then
+verifies from the host that the instance works. Once done it prints the URLs
+and credentials:
+
+- WordPress: `http://<vm-ip>/wordpress/` (admin `admin` / `admin`)
+- CiviCRM: `http://<vm-ip>/wordpress/wp-admin/admin.php?page=CiviCRM`
+- MariaDB: `mysql -h <vm-ip> -P 3306 -uwp -pwp wordpress`
+
+The VM IP is shown by `colima ip -p civicrm-release-sandbox`. Re-running the
+script is safe (provisioning is skipped unless `--force` is passed). Stop or
+delete the sandbox with `colima stop -p civicrm-release-sandbox` /
+`colima delete -p civicrm-release-sandbox`.
