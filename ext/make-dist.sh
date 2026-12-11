@@ -19,7 +19,6 @@ chmod 755 $(find "$EXT_DIR" -type d ! -path '*/vendor/*')
 ARCHIVE_FILE="$(basename $EXT_DIR)-$VERSION.tar.gz"
 
 echo "Creating distributable archive: $EXT_DIR"
-tar zcpf "$ARCHIVE_FILE" "$EXT_DIR"
-mv "$ARCHIVE_FILE" "$DIST_DIR"/
+tar zcpf "$DIST_DIR"/"$ARCHIVE_FILE" --exclude='*/vendor/*' "$EXT_DIR"
 
 echo "Created distributable archive: $DIST_DIR/$ARCHIVE_FILE"

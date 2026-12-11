@@ -32,3 +32,48 @@ Invalid arguments supplied. Please use 'ddev hostname [hostname] [ip]'
 
 % sudo ddev hostname noas-reach.ddev.site 127.0.0.1
 ```
+
+### Colima sandbox (CiviCRM on WordPress in a VM)
+
+Alternatively, boot a dedicated [Colima](https://github.com/abiosoft/colima) VM
+profile that runs a full CiviCRM-on-WordPress stack:
+
+```shell-session
+% ./scripts/colima-civicrm-sandbox.sh
+```
+
+The script creates the `civicrm-release-sandbox` profile, installs Apache,
+PHP 8.3 (via php-fpm proxy), MariaDB and WordPress inside it, installs
+CiviCRM 6.21.1, and then verifies (inside the VM, via `colima ssh`) that the
+instance works. Once done it prints the URLs and credentials:
+
+- WordPress: `http://<vm-ip>/` (admin `admin` / `admin`)
+- CiviCRM: `http://<vm-ip>/wp-admin/admin.php?page=CiviCRM`
+- MariaDB: `mysql -h 127.0.0.1 -uwp -pwp wordpress` (inside the VM)
+
+The VM IP is printed by `./scripts/colima-civicrm-sandbox-ensure-profile.sh`
+(it is read from the Colima serial log, since this Colima version has no
+`colima ip` command). On qemu the host cannot route to that address directly;
+to browse from the host, forward a port, e.g.
+`colima ssh -p civicrm-release-sandbox -- -N -L 8080:127.0.0.1:80` and open
+`http://localhost:8080/`. Re-running the script is safe (provisioning is
+skipped unless `--force` is passed). Stop or delete the sandbox with
+`colima stop -p civicrm-release-sandbox` /
+`colima delete -p civicrm-release-sandbox`.
+
+The steps are also available as standalone scripts:
+
+- `./scripts/colima-civicrm-sandbox-ensure-profile.sh` — create/start the
+  profile and print its VM address.
+- `./scripts/colima-civicrm-sandbox-verify.sh [VM_ADDR]` — run the health
+  checks against a running sandbox.
+
+### Direct browser access
+
+The VM runs with vzNAT networking (`--vm-type vz --network-address`), so it
+gets a real IP reachable from the host — no tunnel needed. Browse straight to
+the printed VM address, e.g.:
+
+- WordPress: http://192.168.64.4/
+- WP admin:  http://192.168.64.4/wp-admin/  (admin / admin)
+- CiviCRM:   http://192.168.64.4/wp-admin/admin.php?page=CiviCRM
