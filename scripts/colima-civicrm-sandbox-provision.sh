@@ -19,7 +19,9 @@ DB_USER="wp"                                # MariaDB user
 DB_PASS="wp"                                # MariaDB password
 CLI_TOOLS_VERSION="v2026.03.20.1773986462"  # same as ddev setup script
 # First IP of the VM, used for WP/CiviCRM URLs
-VM_IP="$(hostname -I | awk "{print \$1}")"
+# Prefer the vzNAT (col0/lima*) address; fall back to the first IPv4
+VM_IP="$(ip -4 -o addr show 2>/dev/null | awk '$2 ~ /^(col|lima)/ {print $4}' | cut -d/ -f1 | head -1)"
+[ -z "$VM_IP" ] && VM_IP="$(hostname -I | awk '{print $1}')"
 SITE_URL="${SITE_URL:-http://${VM_IP}}"
 
 log() {

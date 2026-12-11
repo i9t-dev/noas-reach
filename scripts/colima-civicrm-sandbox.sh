@@ -63,6 +63,7 @@ provision_vm() {
     WP_ADMIN_USER="$WP_ADMIN_USER" \
     WP_ADMIN_PASS="$WP_ADMIN_PASS" \
     WP_ADMIN_EMAIL="$WP_ADMIN_EMAIL" \
+    SITE_URL="http://${VM_ADDR}" \
     bash -s
   log "provisioning complete"
 }
