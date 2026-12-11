@@ -33,16 +33,19 @@ main() {
     if [ "$(uname -m)" = "arm64" ]; then
       vm_type="vz"
     fi
-    # Create new VM with small resource footprint
+    # Create VM with vzNAT so the VM IP is reachable from the host
     colima start --profile "$PROFILE" \
       --cpu "$VM_CPUS" --memory "$VM_MEMORY" --disk "$VM_DISK" \
-      --arch "$(uname -m)" --vm-type "$vm_type"
+      --arch "$(uname -m)" --vm-type "$vm_type" --network-address
   fi
   # Print the VM IP so the caller can capture it
   if colima ip -p "$PROFILE" 2>/dev/null; then
     return 0
   fi
-  # Fallback: read the VM IPv4 from the lima serial log
+  # Fallback 1: ask the VM for its vzNAT address (col0/lo interface) via ssh
+  colima ssh -p "$PROFILE" -- ip -4 -o addr show 2>/dev/null \
+    | awk '$2 ~ /^(col|lima)/ {print $4}' | cut -d/ -f1 | head -1 && return 0
+  # Fallback 2: read the VM IPv4 from the lima serial log (qemu only)
   grep -oE '192\.168\.[0-9]+\.[0-9]+' \
     "${HOME}/.colima/_lima/colima-${PROFILE}/serial.log" | sort -u | tail -1
 }

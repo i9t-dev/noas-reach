@@ -30,11 +30,11 @@ main() {
   log "verifying sandbox (profile ${PROFILE})"
   # WordPress homepage serves a page with a <title>
   log "check: WordPress homepage"
-  in_vm 'curl -fsS http://127.0.0.1/ > /tmp/wp-home.html && grep -q "<title>" /tmp/wp-home.html' || { log "ERROR: WP homepage check failed"; return 1; }
+  curl -fsS "http://${VM_ADDR}/" -o /tmp/wp-home-check.html && grep -q "<title>" /tmp/wp-home-check.html || { log "ERROR: WP homepage check failed"; return 1; }
   # WP admin reachable (200 or redirect)
   log "check: wp-admin reachable"
   local code
-  code="$(in_vm 'curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/wp-admin/')"
+  code="$(curl -s -o /dev/null -w '%{http_code}' "http://${VM_ADDR}/wp-admin/")"
   case "$code" in 200|302) ;; *) log "ERROR: wp-admin returned HTTP ${code}"; return 1;; esac
   # CiviCRM initializes and reports WordPress as the CMS
   log "check: CiviCRM initializes in VM"

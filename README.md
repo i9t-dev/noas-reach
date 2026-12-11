@@ -68,17 +68,12 @@ The steps are also available as standalone scripts:
 - `./scripts/colima-civicrm-sandbox-verify.sh [VM_ADDR]` — run the health
   checks against a running sandbox.
 
-### Direct browser access (no manual port-forwarding)
+### Direct browser access
 
-A persistent tunnel is running in the background. If it ever stops, restart it:
+The VM runs with vzNAT networking (`--vm-type vz --network-address`), so it
+gets a real IP reachable from the host — no tunnel needed. Browse straight to
+the printed VM address, e.g.:
 
-```bash
-ssh -F ~/.colima/_lima/colima-civicrm-release-sandbox/ssh.config \
-    -N -L 8080:127.0.0.1:80 lima-colima-civicrm-release-sandbox
-```
-
-Then browse:
-
-- WordPress: http://localhost:8080/
-- WP admin:  http://localhost:8080/wp-admin/  (admin / admin)
-- CiviCRM:   http://localhost:8080/wp-admin/admin.php?page=CiviCRM
+- WordPress: http://192.168.64.4/
+- WP admin:  http://192.168.64.4/wp-admin/  (admin / admin)
+- CiviCRM:   http://192.168.64.4/wp-admin/admin.php?page=CiviCRM
