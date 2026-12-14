@@ -54,9 +54,9 @@ instance works. Once done it prints the URLs and credentials:
 The VM IP is printed by `./scripts/colima-civicrm-sandbox-ensure-profile.sh`
 (it is read from the Colima serial log, since this Colima version has no
 `colima ip` command). On qemu the host cannot route to that address directly;
-to browse from the host, forward a port, e.g.
-`colima ssh -p civicrm-release-sandbox -- -N -L 8080:127.0.0.1:80` and open
-`http://localhost:8080/`. Re-running the script is safe (provisioning is
+to browse from the host, use `./scripts/colima-civicrm-sandbox-tunnel.sh`
+(forwards :8080 to the VM) and open `http://localhost:8080/` — see
+"Browser access" below. Re-running the script is safe (provisioning is
 skipped unless `--force` is passed). Stop or delete the sandbox with
 `colima stop -p civicrm-release-sandbox` /
 `colima delete -p civicrm-release-sandbox`.
@@ -68,12 +68,20 @@ The steps are also available as standalone scripts:
 - `./scripts/colima-civicrm-sandbox-verify.sh [VM_ADDR]` — run the health
   checks against a running sandbox.
 
-### Direct browser access
+### Browser access (SSH tunnel)
 
-The VM runs with vzNAT networking (`--vm-type vz --network-address`), so it
-gets a real IP reachable from the host — no tunnel needed. Browse straight to
-the printed VM address, e.g.:
+The VM uses qemu slirp NAT: its IP is not routable from the host, so browser
+access goes through an SSH tunnel:
 
-- WordPress: http://192.168.64.4/
-- WP admin:  http://192.168.64.4/wp-admin/  (admin / admin)
-- CiviCRM:   http://192.168.64.4/wp-admin/admin.php?page=CiviCRM
+```bash
+./scripts/colima-civicrm-sandbox-tunnel.sh        # forwards :8080 -> VM :80
+```
+
+Then open:
+
+- WordPress: http://localhost:8080/
+- WP admin:  http://localhost:8080/wp-admin/  (admin / admin)
+- CiviCRM:   http://localhost:8080/wp-admin/admin.php?page=CiviCRM
+
+Set `LOCAL_PORT`/`REMOTE_PORT` env vars to forward other ports (e.g.
+`REMOTE_PORT=3306 LOCAL_PORT=13306` for MariaDB).

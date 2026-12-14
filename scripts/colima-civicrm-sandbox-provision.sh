@@ -152,6 +152,7 @@ cd "$WP_PATH"
 cv core:install \
   --url="${SITE_URL}" \
   --db="mysql://${DB_USER}:${DB_PASS}@localhost/${DB_NAME}" \
+  -f \
   -m loadGenerated=1 \
   -m "extras.adminUser=${WP_ADMIN_USER}" \
   -m "extras.adminPass=${WP_ADMIN_PASS}" \
