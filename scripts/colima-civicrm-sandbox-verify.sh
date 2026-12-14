@@ -17,7 +17,7 @@ log() {
 # Run a command inside the VM
 in_vm() {
   # Checks run in guest; host cannot route to VM IP on qemu
-  colima ssh -p "$PROFILE" -- bash -lc "$1"
+  ssh -F "${HOME}/.colima/_lima/colima-${PROFILE}/ssh.config" "lima-colima-${PROFILE}" $1
 }
 
 main() {

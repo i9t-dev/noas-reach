@@ -48,10 +48,10 @@ main() {
   fi
   # Fallback 1: vzNAT address (col0/lima*) via ssh, else slirp eth0 address
   local addr
-  addr="$(colima ssh -p "$PROFILE" -- ip -4 -o addr show 2>/dev/null \
+  addr="$(ssh -F "${HOME}/.colima/_lima/colima-${PROFILE}/ssh.config" "lima-colima-${PROFILE}" ip -4 -o addr show 2>/dev/null \
     | awk '$2 ~ /^(col|lima)/ {print $4}' | cut -d/ -f1 | head -1)"
   [ -n "$addr" ] && { echo "$addr"; return 0; }
-  addr="$(colima ssh -p "$PROFILE" -- ip -4 -o addr show dev eth0 2>/dev/null \
+  addr="$(ssh -F "${HOME}/.colima/_lima/colima-${PROFILE}/ssh.config" "lima-colima-${PROFILE}" ip -4 -o addr show dev eth0 2>/dev/null \
     | awk '{print $4}' | cut -d/ -f1 | head -1)"
   [ -n "$addr" ] && { echo "$addr"; return 0; }
   # Fallback 2: read the VM IPv4 from the lima serial log (qemu only)
