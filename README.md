@@ -85,3 +85,12 @@ Then open:
 
 Set `LOCAL_PORT`/`REMOTE_PORT` env vars to forward other ports (e.g.
 `REMOTE_PORT=3306 LOCAL_PORT=13306` for MariaDB).
+
+### Note on `colima ssh`
+
+`colima ssh -p civicrm-release-sandbox` prints a cosmetic
+`bash: line 1: cd: ...: No such file or directory` when run from a directory
+that does not exist inside the VM (e.g. this repo). The command still runs
+correctly. Run it from your home directory (or any path that exists in both
+host and VM) to avoid the message, or use the scripts, which call `ssh -F`
+directly.
