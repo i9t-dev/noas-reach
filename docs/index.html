@@ -128,12 +128,26 @@
             Download the extension package from <a href="https://github.com/i9t-dev/noas-reach/releases">the release page</a>
         </li>
         <li>
-            Copy the <code>noas-reach-X.Y.Z+VERSION-NAME.tar.gz</code> file to the <code>ext</code> directory of your CiviCRM instance
+            <p>Copy the <code>noas-reach-X.Y.Z+VERSION-NAME.tar.gz</code> file to the <code>ext</code> directory of your CiviCRM instance.</p>
+            <p>On my machine, <code>ext/</code> resides at <code>/var/www/html/wordpress/wp-content/plugins/civicrm/civicrm/ext</code>.</p>
         </li>
-        <li>Extract the extension using the `tar.gz` file. The folder should look like this:
-            <code>
-                TBD
-            </code>
+        <li>Extract the extension from the <code>tar.gz</code> file. The folder should look like this:
+            <pre>
+$ pwd
+/var/www/html/wordpress/wp-content/plugins/civicrm/civicrm/ext
+
+$ tree -L 2
+.
+|── ...
+├── noas-reach
+│   ├── CRM
+│   ├── Civi
+│   ├── ...
+│   ├── vendor
+│   └── xml
+├── noas-reach-X.Y.Z+VERSION-NAME.tar.gz
+└── ...
+            </pre>
         </li>
         <li>
             In the CiviCRM interface, open the Administer / System Settings / Extensions page from the top-bar menu
