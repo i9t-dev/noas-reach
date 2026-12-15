@@ -22,7 +22,7 @@ CLI_TOOLS_VERSION="v2026.03.20.1773986462"  # same as ddev setup script
 # Prefer the vzNAT (col0/lima*) address; fall back to the first IPv4
 VM_IP="$(ip -4 -o addr show 2>/dev/null | awk '$2 ~ /^(col|lima)/ {print $4}' | cut -d/ -f1 | head -1)"
 [ -z "$VM_IP" ] && VM_IP="$(hostname -I | awk '{print $1}')"
-SITE_URL="${SITE_URL:-http://${VM_IP}}"
+SITE_URL="${SITE_URL:-http://localhost:8080}"
 
 log() {
   # Prefix every log line for greppable output

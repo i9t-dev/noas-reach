@@ -42,6 +42,15 @@ main() {
       --cpu "$VM_CPUS" --memory "$VM_MEMORY" --disk "$VM_DISK" \
       --arch "$(uname -m)" --vm-type "$vm_type"
   fi
+  # Wait until SSH is answering before resolving the address
+  local i
+  for i in $(seq 1 30); do
+    if ssh -F "${HOME}/.colima/_lima/colima-${PROFILE}/ssh.config" -o ConnectTimeout=3 \
+        "lima-colima-${PROFILE}" true 2>/dev/null; then
+      break
+    fi
+    sleep 5
+  done
   # Print the VM IP so the caller can capture it
   if colima ip -p "$PROFILE" 2>/dev/null; then
     return 0
