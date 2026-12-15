@@ -131,7 +131,7 @@
             <p>Copy the <code>noas-reach-X.Y.Z+VERSION-NAME.tar.gz</code> file to the <code>ext</code> directory of your CiviCRM instance.</p>
             <p>On my machine, <code>ext/</code> resides at <code>/var/www/html/wordpress/wp-content/plugins/civicrm/civicrm/ext</code>.</p>
         </li>
-        <li>Extract the extension from the <code>tar.gz</code> file. The folder should look like this:
+        <li>Extract the extension from the <code>tar.gz</code> file. It should create a `noas-reach` folder in the `ext` folder:
             <pre>
 $ pwd
 /var/www/html/wordpress/wp-content/plugins/civicrm/civicrm/ext
@@ -152,7 +152,6 @@ $ tree -L 2
         <li>
             In the CiviCRM interface, open the Administer / System Settings / Extensions page from the top-bar menu
         </li>
-        <li>Click the "add new" button to show the list of installable extensions</li>
         <li>Search "noa" to find this extension in the list</li>
         <li>Click the "install" button and complete the installation process</li>
     </ul>
