@@ -74,7 +74,7 @@ The VM uses qemu slirp NAT: its IP is not routable from the host, so browser
 access goes through an SSH tunnel:
 
 ```bash
-./scripts/colima-civicrm-sandbox-tunnel.sh        # forwards :8080 -> VM :80
+./scripts/colima-civicrm-sandbox-tunnel.sh        # forwards :8080 -> VM :8080
 ```
 
 Then open:

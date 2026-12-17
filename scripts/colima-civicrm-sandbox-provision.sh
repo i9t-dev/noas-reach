@@ -69,8 +69,12 @@ systemctl enable --now apache2 mariadb php8.3-fpm
 systemctl restart apache2
 
 # -- Apache vhost --
+# Serve on 8080 so the guest URL http://localhost:8080 (SITE_URL) is the same
+# URL the host reaches through the tunnel (host :8080 -> VM :8080); WordPress
+# loopback/REST self-calls to localhost:8080 then work inside the VM too
+sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf
 cat > /etc/apache2/sites-available/wordpress.conf <<EOF
-<VirtualHost *:80>
+<VirtualHost *:8080>
   ServerName ${VM_IP}
   DocumentRoot ${WP_PATH}
   <Directory ${WP_PATH}>

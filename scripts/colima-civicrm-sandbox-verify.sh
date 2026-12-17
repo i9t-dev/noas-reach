@@ -32,18 +32,21 @@ main() {
   log "check: WordPress homepage"
   local home_html
   home_html="$(mktemp)"
-  if curl -fsS -m 3 "http://${VM_ADDR}/" -o "$home_html" 2>/dev/null; then
+  if curl -fsS -m 3 "http://${VM_ADDR}:8080/" -o "$home_html" 2>/dev/null; then
     grep -q "<title>" "$home_html" || { log "ERROR: WP homepage has no title"; return 1; }
   else
     # slirp IP not host-routable: check from inside the VM
-    in_vm 'curl -fsS http://127.0.0.1/ -o /tmp/h.html && grep -q "<title>" /tmp/h.html' || { log "ERROR: WP homepage check failed"; return 1; }
+    in_vm 'curl -fsS http://127.0.0.1:8080/ -o /tmp/h.html && grep -q "<title>" /tmp/h.html' || { log "ERROR: WP homepage check failed"; return 1; }
   fi
+  # In-VM loopback on the SITE_URL port (Site Health REST/loopback checks need it)
+  log "check: in-VM loopback on localhost:8080"
+  in_vm 'curl -fsS -m 3 http://localhost:8080/ -o /tmp/lb.html && grep -q "<title>" /tmp/lb.html' || { log "ERROR: in-VM loopback on localhost:8080 failed"; return 1; }
   # WP admin reachable (200 or redirect)
   log "check: wp-admin reachable"
   local code
-  code="$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://${VM_ADDR}/wp-admin/" 2>/dev/null || echo 000)"
+  code="$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://${VM_ADDR}:8080/wp-admin/" 2>/dev/null || echo 000)"
   if [ "$code" != "200" ] && [ "$code" != "302" ]; then
-    code="$(in_vm 'curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/wp-admin/' 2>/dev/null || echo 000)"
+    code="$(in_vm 'curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/wp-admin/' 2>/dev/null || echo 000)"
   fi
   case "$code" in 200|302) ;; *) log "ERROR: wp-admin returned HTTP ${code}"; return 1;; esac
   # Guest internet egress over HTTP and HTTPS
@@ -61,8 +64,8 @@ main() {
   echo
   echo "=================================================="
   echo " CiviCRM sandbox is up"
-  echo " WordPress:   http://${VM_ADDR:-<vm-ip>}/"
-  echo " CiviCRM:     http://${VM_ADDR:-<vm-ip>}/wp-admin/admin.php?page=CiviCRM"
+  echo " WordPress:   http://localhost:8080/  (via colima-civicrm-sandbox-tunnel.sh)"
+  echo " CiviCRM:     http://localhost:8080/wp-admin/admin.php?page=CiviCRM"
   echo " WP admin:    ${WP_ADMIN_USER} / ${WP_ADMIN_PASS}"
   echo " Stop:        colima stop -p ${PROFILE}"
   echo " Delete:      colima delete -p ${PROFILE}"
