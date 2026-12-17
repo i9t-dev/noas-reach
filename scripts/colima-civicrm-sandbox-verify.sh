@@ -17,7 +17,7 @@ log() {
 # Run a command inside the VM
 in_vm() {
   # Checks run in guest; host cannot route to VM IP on qemu
-  colima ssh -p "$PROFILE" -- bash -lc "$1"
+  ssh -F "${HOME}/.colima/_lima/colima-${PROFILE}/ssh.config" "lima-colima-${PROFILE}" $1
 }
 
 main() {
@@ -30,12 +30,28 @@ main() {
   log "verifying sandbox (profile ${PROFILE})"
   # WordPress homepage serves a page with a <title>
   log "check: WordPress homepage"
-  curl -fsS "http://${VM_ADDR}/" -o /tmp/wp-home-check.html && grep -q "<title>" /tmp/wp-home-check.html || { log "ERROR: WP homepage check failed"; return 1; }
+  local home_html
+  home_html="$(mktemp)"
+  if curl -fsS -m 3 "http://${VM_ADDR}:8080/" -o "$home_html" 2>/dev/null; then
+    grep -q "<title>" "$home_html" || { log "ERROR: WP homepage has no title"; return 1; }
+  else
+    # slirp IP not host-routable: check from inside the VM
+    in_vm 'curl -fsS http://127.0.0.1:8080/ -o /tmp/h.html && grep -q "<title>" /tmp/h.html' || { log "ERROR: WP homepage check failed"; return 1; }
+  fi
+  # In-VM loopback on the SITE_URL port (Site Health REST/loopback checks need it)
+  log "check: in-VM loopback on localhost:8080"
+  in_vm 'curl -fsS -m 3 http://localhost:8080/ -o /tmp/lb.html && grep -q "<title>" /tmp/lb.html' || { log "ERROR: in-VM loopback on localhost:8080 failed"; return 1; }
   # WP admin reachable (200 or redirect)
   log "check: wp-admin reachable"
   local code
-  code="$(curl -s -o /dev/null -w '%{http_code}' "http://${VM_ADDR}/wp-admin/")"
+  code="$(curl -s -m 3 -o /dev/null -w "%{http_code}" "http://${VM_ADDR}:8080/wp-admin/" 2>/dev/null || echo 000)"
+  if [ "$code" != "200" ] && [ "$code" != "302" ]; then
+    code="$(in_vm 'curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/wp-admin/' 2>/dev/null || echo 000)"
+  fi
   case "$code" in 200|302) ;; *) log "ERROR: wp-admin returned HTTP ${code}"; return 1;; esac
+  # Guest internet egress over HTTP and HTTPS
+  log "check: guest internet egress (HTTP+HTTPS)"
+  in_vm 'curl -fsSI -m 10 http://example.com/ -o /dev/null && curl -fsSI -m 10 https://download.civicrm.org/ -o /dev/null' || { log "ERROR: guest egress check failed"; return 1; }
   # CiviCRM initializes and reports WordPress as the CMS
   log "check: CiviCRM initializes in VM"
   local ver
@@ -48,8 +64,8 @@ main() {
   echo
   echo "=================================================="
   echo " CiviCRM sandbox is up"
-  echo " WordPress:   http://${VM_ADDR:-<vm-ip>}/"
-  echo " CiviCRM:     http://${VM_ADDR:-<vm-ip>}/wp-admin/admin.php?page=CiviCRM"
+  echo " WordPress:   http://localhost:8080/  (via colima-civicrm-sandbox-tunnel.sh)"
+  echo " CiviCRM:     http://localhost:8080/wp-admin/admin.php?page=CiviCRM"
   echo " WP admin:    ${WP_ADMIN_USER} / ${WP_ADMIN_PASS}"
   echo " Stop:        colima stop -p ${PROFILE}"
   echo " Delete:      colima delete -p ${PROFILE}"

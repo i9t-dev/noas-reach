@@ -52,18 +52,18 @@ ensure_profile() {
 
 provision_vm() {
   # Skip provisioning if already done, unless --force
-  if [ "$FORCE" -eq 0 ] && colima ssh -p "$PROFILE" -- test -f /tmp/.civicrm-sandbox-provisioned 2>/dev/null; then
+  if [ "$FORCE" -eq 0 ] && ssh -F "${HOME}/.colima/_lima/colima-${PROFILE}/ssh.config" "lima-colima-${PROFILE}" test -f /tmp/.civicrm-sandbox-provisioned 2>/dev/null; then
     log "VM already provisioned (use --force to re-provision)"
     return 0
   fi
   log "streaming provision script into VM"
   # Stream provisioner over ssh stdin (colima has no scp), run with sudo
-  cat "$PROVISION_SCRIPT" | colima ssh -p "$PROFILE" -- sudo env \
+  cat "$PROVISION_SCRIPT" | ssh -F "${HOME}/.colima/_lima/colima-${PROFILE}/ssh.config" "lima-colima-${PROFILE}" sudo env \
     CIVICRM_VERSION="$CIVICRM_VERSION" \
     WP_ADMIN_USER="$WP_ADMIN_USER" \
     WP_ADMIN_PASS="$WP_ADMIN_PASS" \
     WP_ADMIN_EMAIL="$WP_ADMIN_EMAIL" \
-    SITE_URL="http://${VM_ADDR}" \
+    SITE_URL="${SITE_URL:-http://localhost:8080}" \
     bash -s
   log "provisioning complete"
 }

@@ -13,3 +13,5 @@ ext/noas-reach/js/dist
 vendor
 ext/dist
 .pi/
+.cc-safety-net/rules/permission-rules/rulebook.json
+.cc-safety-net/rules/rule.json

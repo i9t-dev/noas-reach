@@ -22,7 +22,7 @@ CLI_TOOLS_VERSION="v2026.03.20.1773986462"  # same as ddev setup script
 # Prefer the vzNAT (col0/lima*) address; fall back to the first IPv4
 VM_IP="$(ip -4 -o addr show 2>/dev/null | awk '$2 ~ /^(col|lima)/ {print $4}' | cut -d/ -f1 | head -1)"
 [ -z "$VM_IP" ] && VM_IP="$(hostname -I | awk '{print $1}')"
-SITE_URL="${SITE_URL:-http://${VM_IP}}"
+SITE_URL="${SITE_URL:-http://localhost:8080}"
 
 log() {
   # Prefix every log line for greppable output
@@ -69,8 +69,12 @@ systemctl enable --now apache2 mariadb php8.3-fpm
 systemctl restart apache2
 
 # -- Apache vhost --
+# Serve on 8080 so the guest URL http://localhost:8080 (SITE_URL) is the same
+# URL the host reaches through the tunnel (host :8080 -> VM :8080); WordPress
+# loopback/REST self-calls to localhost:8080 then work inside the VM too
+sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf
 cat > /etc/apache2/sites-available/wordpress.conf <<EOF
-<VirtualHost *:80>
+<VirtualHost *:8080>
   ServerName ${VM_IP}
   DocumentRoot ${WP_PATH}
   <Directory ${WP_PATH}>
@@ -152,6 +156,7 @@ cd "$WP_PATH"
 cv core:install \
   --url="${SITE_URL}" \
   --db="mysql://${DB_USER}:${DB_PASS}@localhost/${DB_NAME}" \
+  -f \
   -m loadGenerated=1 \
   -m "extras.adminUser=${WP_ADMIN_USER}" \
   -m "extras.adminPass=${WP_ADMIN_PASS}" \
